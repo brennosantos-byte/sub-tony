@@ -16,7 +16,7 @@ class BuscadorCepApp extends StatelessWidget {
       title: 'Buscador de CEP',
       theme: ThemeData(
         colorSchemeSeed: Colors.teal,
-        scaffoldBackgroundColor: const Color(0xFFF0F7F6), // Fundo suave
+        scaffoldBackgroundColor: const Color(0xFFF0F7F6),
         useMaterial3: true,
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.teal,
@@ -62,7 +62,7 @@ class _TelaConsultaCepState extends State<TelaConsultaCep> {
     });
 
     try {
-      final url = Uri.parse('https://viacep.com.br');
+      final url = Uri.parse('https://viacep.com.br/ws/$cepLimpo/json/');
       final resposta = await http.get(url);
 
       if (resposta.statusCode == 200) {
@@ -79,11 +79,14 @@ class _TelaConsultaCepState extends State<TelaConsultaCep> {
         _mostrarAviso('Erro ao consultar o servidor (${resposta.statusCode}).');
       }
     } catch (e) {
-      _mostrarAviso('Sem conexão com a internet.');
+      debugPrint('Erro ao consultar CEP: $e');
+      _mostrarAviso('Erro de conexão ou falha ao consultar o CEP.');
     } finally {
-      setState(() {
-        _carregando = false;
-      });
+      if (mounted) {
+        setState(() {
+          _carregando = false;
+        });
+      }
     }
   }
 
@@ -95,6 +98,7 @@ class _TelaConsultaCepState extends State<TelaConsultaCep> {
   }
 
   void _mostrarAviso(String mensagem) {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(mensagem),
@@ -125,7 +129,8 @@ class _TelaConsultaCepState extends State<TelaConsultaCep> {
                 fillColor: Colors.white,
                 labelText: 'Digite o CEP',
                 hintText: 'Ex: 79400000',
-                prefixIcon: const Icon(Icons.location_on_outlined, color: Colors.teal),
+                prefixIcon:
+                    const Icon(Icons.location_on_outlined, color: Colors.teal),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear),
                   onPressed: _limparCampos,
